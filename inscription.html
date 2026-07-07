@@ -1,0 +1,679 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ethical Hacking Master Class — NoneStop Académie</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg-void:#060911;
+    --bg-panel:#0d1424;
+    --bg-panel-2:#111a30;
+    --line:#1f2c47;
+    --red:#e2241a;
+    --red-glow:#ff3b30;
+    --blue:#1e6fd9;
+    --cyan:#00e5c7;
+    --text:#e9edf7;
+    --muted:#8a95b3;
+    --mono:'JetBrains Mono',monospace;
+    --display:'Space Grotesk',sans-serif;
+    --body:'Inter',sans-serif;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    background:var(--bg-void);
+    color:var(--text);
+    font-family:var(--body);
+    overflow-x:hidden;
+    -webkit-font-smoothing:antialiased;
+  }
+  @media (prefers-reduced-motion: reduce){
+    *{animation-duration:0.001ms !important; animation-iteration-count:1 !important; transition-duration:0.001ms !important;}
+  }
+
+  /* ---------- background layers ---------- */
+  #matrix{
+    position:fixed;inset:0;width:100%;height:100%;z-index:0;opacity:.28;pointer-events:none;
+  }
+  .grid-overlay{
+    position:fixed;inset:0;z-index:0;pointer-events:none;
+    background-image:
+      linear-gradient(rgba(30,111,217,0.06) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(30,111,217,0.06) 1px, transparent 1px);
+    background-size:44px 44px;
+    mask-image:radial-gradient(ellipse at 50% 0%, black 0%, transparent 75%);
+  }
+  .noise-vignette{
+    position:fixed;inset:0;z-index:0;pointer-events:none;
+    background:radial-gradient(ellipse at 50% -10%, rgba(30,111,217,0.14), transparent 55%),
+               radial-gradient(ellipse at 100% 100%, rgba(226,36,26,0.10), transparent 50%);
+  }
+
+  .wrap{position:relative;z-index:1;max-width:1180px;margin:0 auto;padding:0 24px;}
+
+  /* ---------- top bar ---------- */
+  header.top{
+    position:sticky;top:0;z-index:50;
+    background:rgba(6,9,17,0.75);
+    backdrop-filter:blur(10px);
+    border-bottom:1px solid var(--line);
+  }
+  .top-inner{
+    max-width:1180px;margin:0 auto;padding:14px 24px;
+    display:flex;align-items:center;justify-content:space-between;
+  }
+  .logo{
+    font-family:var(--display);font-weight:700;font-size:1.25rem;letter-spacing:.5px;
+    display:flex;align-items:center;gap:2px;
+  }
+  .logo .n{color:#2ecc71;}
+  .logo .s{color:var(--red);}
+  .logo .rest{color:var(--text);}
+  .badge-live{
+    font-family:var(--mono);font-size:.72rem;color:var(--cyan);
+    border:1px solid rgba(0,229,199,0.35);background:rgba(0,229,199,0.06);
+    padding:5px 10px;border-radius:20px;display:flex;align-items:center;gap:7px;
+    letter-spacing:.04em;
+  }
+  .dot-pulse{width:7px;height:7px;border-radius:50%;background:var(--cyan);animation:pulse 1.6s ease-in-out infinite;}
+  @keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(0,229,199,.55);}50%{box-shadow:0 0 0 6px rgba(0,229,199,0);}}
+
+  /* ---------- hero ---------- */
+  .hero{position:relative;padding:76px 0 40px;}
+  .eyebrow{
+    font-family:var(--mono);font-size:.82rem;color:var(--blue);letter-spacing:.14em;
+    display:flex;align-items:center;gap:10px;margin-bottom:18px;text-transform:uppercase;
+  }
+  .eyebrow::before{content:'';width:26px;height:1px;background:var(--blue);display:inline-block;}
+  h1.title{
+    font-family:var(--display);font-weight:700;line-height:0.95;
+    font-size:clamp(2.6rem, 8vw, 5.2rem);letter-spacing:-.01em;
+  }
+  .title .white{color:var(--text);display:block;}
+  .title .red{
+    display:block;color:var(--red);
+    text-shadow:0 0 30px rgba(226,36,26,.35);
+    position:relative;
+  }
+  .subtitle{
+    font-family:var(--body);font-size:1.05rem;color:var(--muted);margin-top:16px;max-width:520px;
+  }
+
+  .stat-line{
+    margin-top:28px;display:flex;align-items:center;gap:12px;font-family:var(--mono);font-size:.85rem;color:var(--muted);
+  }
+  .avatars{display:flex;}
+  .avatars span{
+    width:30px;height:30px;border-radius:50%;border:2px solid var(--bg-void);
+    background:linear-gradient(135deg,var(--blue),var(--cyan));margin-left:-10px;
+    display:flex;align-items:center;justify-content:center;font-size:.65rem;color:#04121a;font-weight:700;
+  }
+  .avatars span:first-child{margin-left:0;}
+  #counterNum{color:var(--cyan);font-weight:700;}
+
+  .cta-row{margin-top:34px;display:flex;flex-wrap:wrap;gap:16px;align-items:center;}
+  .btn{
+    font-family:var(--mono);font-weight:600;font-size:.92rem;letter-spacing:.03em;
+    padding:15px 30px;border-radius:6px;border:none;cursor:pointer;
+    display:inline-flex;align-items:center;gap:10px;transition:transform .18s ease, box-shadow .18s ease, background .18s ease;
+  }
+  .btn-primary{
+    background:var(--red);color:#fff;
+    box-shadow:0 8px 24px -8px rgba(226,36,26,.65);
+  }
+  .btn-primary:hover{transform:translateY(-2px);box-shadow:0 12px 28px -6px rgba(226,36,26,.75);}
+  .btn-ghost{
+    background:transparent;color:var(--text);border:1px solid var(--line);
+  }
+  .btn-ghost:hover{border-color:var(--blue);color:var(--blue);}
+
+  /* info cards row */
+  .info-cards{
+    display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:52px;
+  }
+  .info-card{
+    background:var(--bg-panel);border:1px solid var(--line);border-radius:10px;padding:18px 18px;
+    position:relative;overflow:hidden;
+  }
+  .info-card::before{
+    content:'';position:absolute;top:0;left:0;width:3px;height:100%;background:var(--blue);
+  }
+  .info-card.accent-red::before{background:var(--red);}
+  .info-card .label{font-family:var(--mono);font-size:.68rem;color:var(--muted);letter-spacing:.08em;text-transform:uppercase;}
+  .info-card .value{font-family:var(--display);font-weight:700;font-size:1.15rem;margin-top:6px;}
+  .info-card .sub{font-size:.8rem;color:var(--muted);margin-top:2px;}
+
+  /* ---------- section shared ---------- */
+  section{position:relative;z-index:1;padding:52px 0;}
+  .section-head{margin-bottom:26px;}
+  .section-tag{font-family:var(--mono);font-size:.72rem;color:var(--red);letter-spacing:.14em;text-transform:uppercase;}
+  .section-title{font-family:var(--display);font-weight:700;font-size:1.7rem;margin-top:6px;}
+
+  /* programme */
+  .programme-grid{
+    display:grid;grid-template-columns:repeat(2,1fr);gap:10px 22px;
+  }
+  .prog-item{
+    display:flex;gap:12px;align-items:flex-start;padding:12px 4px;border-bottom:1px dashed var(--line);
+  }
+  .check{
+    flex:none;width:20px;height:20px;border-radius:5px;background:rgba(226,36,26,.12);
+    border:1px solid rgba(226,36,26,.4);color:var(--red);font-size:.7rem;
+    display:flex;align-items:center;justify-content:center;margin-top:2px;font-weight:700;
+  }
+  .prog-item p{font-size:.92rem;color:var(--text);}
+
+  /* pricing */
+  .pricing{
+    display:grid;grid-template-columns:1fr 1fr;gap:16px;
+  }
+  .price-card{
+    background:var(--bg-panel);border:1px solid var(--line);border-radius:12px;padding:24px;text-align:center;
+  }
+  .price-card .ptitle{font-family:var(--mono);font-size:.75rem;color:var(--muted);letter-spacing:.1em;text-transform:uppercase;}
+  .price-card .pvalue{font-family:var(--display);font-weight:700;font-size:2.1rem;margin-top:8px;}
+  .price-card.frais .pvalue{color:var(--blue);}
+  .price-card.total .pvalue{color:var(--red);}
+
+  /* perks */
+  .perks{
+    display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-top:10px;
+  }
+  .perk{
+    background:var(--bg-panel);border:1px solid var(--line);border-radius:10px;padding:16px 10px;text-align:center;
+  }
+  .perk .glyph{font-size:1.3rem;margin-bottom:8px;}
+  .perk p{font-size:.78rem;color:var(--muted);}
+
+  /* footer / contact */
+  footer{
+    border-top:1px solid var(--line);padding:44px 0 34px;position:relative;z-index:1;
+  }
+  .foot-grid{display:flex;flex-wrap:wrap;justify-content:space-between;gap:24px;align-items:center;}
+  .foot-contact{display:flex;flex-direction:column;gap:4px;}
+  .foot-contact .lbl{font-family:var(--mono);font-size:.7rem;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;}
+  .foot-contact .val{font-family:var(--display);font-weight:700;font-size:1.2rem;}
+  .foot-final{text-align:center;margin-top:34px;}
+  .foot-final h3{font-family:var(--display);font-weight:700;font-size:1.6rem;}
+
+  .whatsapp-float{
+    position:fixed;bottom:22px;right:22px;z-index:80;
+    background:#1ec95a;color:#04210f;border-radius:50%;width:56px;height:56px;
+    display:flex;align-items:center;justify-content:center;box-shadow:0 10px 26px -6px rgba(30,201,90,.55);
+    text-decoration:none;font-size:1.5rem;transition:transform .2s ease;
+  }
+  .whatsapp-float:hover{transform:scale(1.08);}
+
+  /* ---------- modals ---------- */
+  .modal-backdrop{
+    position:fixed;inset:0;background:rgba(4,6,11,0.82);backdrop-filter:blur(4px);
+    display:none;align-items:center;justify-content:center;z-index:100;padding:20px;
+  }
+  .modal-backdrop.open{display:flex;}
+  .modal{
+    background:var(--bg-panel);border:1px solid var(--line);border-radius:14px;
+    width:100%;max-width:460px;max-height:90vh;overflow-y:auto;
+    padding:28px 26px 26px;position:relative;
+    animation:modalIn .28s ease;
+  }
+  @keyframes modalIn{from{opacity:0;transform:translateY(14px) scale(.98);}to{opacity:1;transform:none;}}
+  .modal-close{
+    position:absolute;top:14px;right:14px;background:transparent;border:none;color:var(--muted);
+    font-size:1.3rem;cursor:pointer;line-height:1;padding:4px;
+  }
+  .modal-close:hover{color:var(--red);}
+  .modal-eyebrow{font-family:var(--mono);font-size:.7rem;color:var(--blue);letter-spacing:.1em;text-transform:uppercase;}
+  .modal h2{font-family:var(--display);font-size:1.35rem;margin:8px 0 20px;}
+
+  .field{margin-bottom:16px;}
+  .field label{
+    display:block;font-family:var(--mono);font-size:.72rem;color:var(--muted);
+    margin-bottom:6px;letter-spacing:.04em;text-transform:uppercase;
+  }
+  .field input[type=text], .field input[type=tel], .field input[type=number]{
+    width:100%;background:var(--bg-void);border:1px solid var(--line);border-radius:7px;
+    padding:12px 13px;color:var(--text);font-family:var(--body);font-size:.94rem;
+    transition:border-color .15s ease;
+  }
+  .field input:focus{outline:none;border-color:var(--blue);}
+  .device-options{display:flex;gap:10px;}
+  .device-opt{
+    flex:1;border:1px solid var(--line);border-radius:8px;padding:12px 8px;text-align:center;cursor:pointer;
+    font-size:.85rem;color:var(--muted);transition:all .15s ease;
+  }
+  .device-opt.selected{border-color:var(--cyan);color:var(--cyan);background:rgba(0,229,199,.06);}
+  .device-opt .g{display:block;font-size:1.3rem;margin-bottom:4px;}
+  .err{color:var(--red-glow);font-size:.75rem;margin-top:5px;font-family:var(--mono);display:none;}
+  .field.error input{border-color:var(--red-glow);}
+  .field.error .err{display:block;}
+
+  .submit-btn{
+    width:100%;margin-top:6px;
+  }
+
+  /* ticket modal */
+  .ticket{
+    background:linear-gradient(160deg,#0f1a30,#0a1120);
+    border:1px solid var(--line);border-radius:14px;overflow:hidden;position:relative;
+  }
+  .ticket-top{
+    padding:20px 20px 16px;border-bottom:1px dashed rgba(255,255,255,.18);
+    display:flex;justify-content:space-between;align-items:flex-start;
+  }
+  .ticket-brand{font-family:var(--display);font-weight:700;font-size:1rem;}
+  .ticket-brand .s{color:var(--red);}
+  .ticket-brand .n{color:#2ecc71;}
+  .ticket-cert{
+    font-family:var(--mono);font-size:.68rem;color:var(--cyan);border:1px solid rgba(0,229,199,.4);
+    padding:3px 8px;border-radius:14px;
+  }
+  .ticket-body{padding:18px 20px;}
+  .ticket-row{display:flex;justify-content:space-between;padding:7px 0;font-size:.86rem;}
+  .ticket-row .k{color:var(--muted);font-family:var(--mono);font-size:.72rem;text-transform:uppercase;}
+  .ticket-row .v{font-weight:600;text-align:right;}
+  .ticket-id{
+    font-family:var(--mono);text-align:center;padding:14px 0 4px;color:var(--cyan);letter-spacing:.12em;font-size:1rem;
+  }
+  .barcode{
+    height:44px;margin:10px 20px 18px;border-radius:4px;
+    background:repeating-linear-gradient(90deg, var(--text) 0 2px, transparent 2px 5px, var(--text) 5px 6px, transparent 6px 11px);
+    opacity:.85;
+  }
+  .ticket-locked-note{
+    text-align:center;font-family:var(--mono);font-size:.72rem;color:var(--muted);padding:0 20px 18px;
+  }
+
+  .code-box{margin-top:16px;}
+  .code-msg{
+    background:rgba(226,36,26,0.08);border:1px solid rgba(226,36,26,.35);border-radius:8px;
+    padding:14px;font-size:.85rem;color:var(--text);margin-top:14px;line-height:1.5;
+  }
+  .wa-btn{
+    display:flex;align-items:center;justify-content:center;gap:8px;margin-top:12px;
+    background:#1ec95a;color:#04210f;font-family:var(--mono);font-weight:700;font-size:.88rem;
+    padding:13px;border-radius:7px;text-decoration:none;
+  }
+
+  .success-note{
+    display:flex;gap:10px;align-items:flex-start;background:rgba(46,204,113,.08);
+    border:1px solid rgba(46,204,113,.3);border-radius:8px;padding:12px 14px;margin-bottom:18px;font-size:.85rem;
+  }
+
+  /* responsive */
+  @media (max-width:860px){
+    .info-cards{grid-template-columns:1fr;}
+    .programme-grid{grid-template-columns:1fr;}
+    .pricing{grid-template-columns:1fr;}
+    .perks{grid-template-columns:repeat(2,1fr);}
+  }
+  @media (max-width:520px){
+    .cta-row{flex-direction:column;align-items:stretch;}
+    .btn{justify-content:center;}
+    .foot-grid{flex-direction:column;align-items:flex-start;}
+  }
+</style>
+</head>
+<body>
+
+<canvas id="matrix"></canvas>
+<div class="grid-overlay"></div>
+<div class="noise-vignette"></div>
+
+<header class="top">
+  <div class="top-inner">
+    <div class="logo"><span class="n">None</span><span class="s">Stop</span><span class="rest">Académie</span></div>
+    <div class="badge-live"><span class="dot-pulse"></span>Inscriptions ouvertes</div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="hero">
+    <div class="eyebrow">Master class formation</div>
+    <h1 class="title">
+      <span class="white">ETHICAL</span>
+      <span class="red">HACKING</span>
+    </h1>
+    <p class="subtitle">Devenez expert en cybersécurité. 10 jours de formation intensive, encadrés par des experts, pour maîtriser les outils et réflexes d'un vrai pentester.</p>
+
+    <div class="stat-line">
+      <div class="avatars">
+        <span>KD</span><span>AM</span><span>FT</span><span>SN</span><span>+</span>
+      </div>
+      <div><span id="counterNum">10</span> personnes déjà inscrites</div>
+    </div>
+
+    <div class="cta-row">
+      <button class="btn btn-primary" id="openRegisterBtn">▹ S'inscrire maintenant</button>
+      <button class="btn btn-ghost" onclick="document.getElementById('programme').scrollIntoView({behavior:'smooth'})">Voir le programme</button>
+    </div>
+
+    <div class="info-cards">
+      <div class="info-card">
+        <div class="label">Durée</div>
+        <div class="value">10 jours</div>
+        <div class="sub">Formation intensive</div>
+      </div>
+      <div class="info-card accent-red">
+        <div class="label">Début</div>
+        <div class="value">27 juillet 2026</div>
+        <div class="sub">Yaoundé — Mendong</div>
+      </div>
+      <div class="info-card">
+        <div class="label">Certification</div>
+        <div class="value">CEH v13</div>
+        <div class="sub">Certified Ethical Hacker</div>
+      </div>
+    </div>
+  </section>
+
+  <section id="programme">
+    <div class="section-head">
+      <div class="section-tag">Au programme</div>
+      <div class="section-title">Ce que vous allez maîtriser</div>
+    </div>
+    <div class="programme-grid">
+      <div class="prog-item"><span class="check">✓</span><p>Créer un système d'exploitation (Windows, Linux)</p></div>
+      <div class="prog-item"><span class="check">✓</span><p>Installation et configuration de programmes antivirus</p></div>
+      <div class="prog-item"><span class="check">✓</span><p>Déblocage de téléphones Android (FRP, MDM, comptes Google)</p></div>
+      <div class="prog-item"><span class="check">✓</span><p>Création et manipulation de fichiers ISO</p></div>
+      <div class="prog-item"><span class="check">✓</span><p>Installation et configuration de logiciels essentiels</p></div>
+      <div class="prog-item"><span class="check">✓</span><p>Récupération et sauvegarde de données</p></div>
+      <div class="prog-item"><span class="check">✓</span><p>Test d'intrusion et techniques d'attaque éthique</p></div>
+      <div class="prog-item"><span class="check">✓</span><p>Sécurité réseau et analyse des vulnérabilités</p></div>
+      <div class="prog-item"><span class="check">✓</span><p>Outils professionnels (Kali Linux, Metasploit, Wireshark)</p></div>
+      <div class="prog-item"><span class="check">✓</span><p>Sécurisation des systèmes et hardening</p></div>
+      <div class="prog-item"><span class="check">✓</span><p>Virtualisation et environnement de test sécurisé</p></div>
+      <div class="prog-item"><span class="check">✓</span><p>Analyse de malwares et prévention</p></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="section-head">
+      <div class="section-tag">Investissement</div>
+      <div class="section-title">Tarifs de la formation</div>
+    </div>
+    <div class="pricing">
+      <div class="price-card frais">
+        <div class="ptitle">Frais d'inscription</div>
+        <div class="pvalue">5.000 FCFA</div>
+      </div>
+      <div class="price-card total">
+        <div class="ptitle">Prix de la formation</div>
+        <div class="pvalue">15.000 FCFA</div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="perks">
+      <div class="perk"><div class="glyph">👥</div><p>Encadrement par des experts</p></div>
+      <div class="perk"><div class="glyph">🛠️</div><p>Ateliers pratiques</p></div>
+      <div class="perk"><div class="glyph">📄</div><p>Supports complets</p></div>
+      <div class="perk"><div class="glyph">🎓</div><p>Attestation de participation</p></div>
+      <div class="perk"><div class="glyph">✨</div><p>Ambiance professionnelle</p></div>
+    </div>
+  </section>
+
+  <section style="padding-bottom:20px;">
+    <div class="foot-final">
+      <h3>Inscrivez-vous dès maintenant !</h3>
+      <div class="cta-row" style="justify-content:center;margin-top:22px;">
+        <button class="btn btn-primary" onclick="document.getElementById('openRegisterBtn').click()">▹ S'inscrire maintenant</button>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="foot-grid">
+      <div class="foot-contact">
+        <div class="lbl">Appel &amp; WhatsApp</div>
+        <div class="val">673 818 077</div>
+      </div>
+      <div class="foot-contact">
+        <div class="lbl">Lieu de formation</div>
+        <div class="val">Yaoundé — Face école publique de Mendong</div>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<a class="whatsapp-float" href="https://wa.me/237673818077" target="_blank" rel="noopener" title="Contacter sur WhatsApp">💬</a>
+
+<!-- ===================== MODAL: FORMULAIRE D'INSCRIPTION ===================== -->
+<div class="modal-backdrop" id="registerModal">
+  <div class="modal">
+    <button class="modal-close" data-close="registerModal">✕</button>
+    <div class="modal-eyebrow">Formulaire d'inscription</div>
+    <h2>Rejoignez la master class</h2>
+    <form id="regForm" novalidate>
+      <div class="field" id="f-nom">
+        <label>Nom</label>
+        <input type="text" id="nom" autocomplete="family-name">
+        <div class="err">Merci d'indiquer votre nom.</div>
+      </div>
+      <div class="field" id="f-prenom">
+        <label>Prénom</label>
+        <input type="text" id="prenom" autocomplete="given-name">
+        <div class="err">Merci d'indiquer votre prénom.</div>
+      </div>
+      <div class="field" id="f-age">
+        <label>Âge</label>
+        <input type="number" id="age" min="12" max="90" inputmode="numeric">
+        <div class="err">Merci d'indiquer un âge valide.</div>
+      </div>
+      <div class="field" id="f-tel">
+        <label>Numéro de téléphone</label>
+        <input type="tel" id="tel" placeholder="6XX XXX XXX" autocomplete="tel">
+        <div class="err">Merci d'indiquer un numéro valide.</div>
+      </div>
+      <div class="field" id="f-ville">
+        <label>Ville</label>
+        <input type="text" id="ville" autocomplete="address-level2">
+        <div class="err">Merci d'indiquer votre ville.</div>
+      </div>
+      <div class="field" id="f-device">
+        <label>Vous disposez d'un</label>
+        <div class="device-options">
+          <div class="device-opt" data-value="Ordinateur"><span class="g">💻</span>Ordinateur</div>
+          <div class="device-opt" data-value="Smartphone"><span class="g">📱</span>Smartphone</div>
+        </div>
+        <div class="err">Merci de sélectionner une option.</div>
+      </div>
+      <button type="submit" class="btn btn-primary submit-btn">▹ S'inscrire</button>
+    </form>
+  </div>
+</div>
+
+<!-- ===================== MODAL: TICKET ===================== -->
+<div class="modal-backdrop" id="ticketModal">
+  <div class="modal">
+    <button class="modal-close" data-close="ticketModal">✕</button>
+    <div class="success-note">🎉&nbsp; Inscription enregistrée avec succès. Voici le récapitulatif de votre place.</div>
+
+    <div class="ticket">
+      <div class="ticket-top">
+        <div class="ticket-brand"><span class="n">None</span><span class="s">Stop</span> Académie</div>
+        <div class="ticket-cert">CEH v13</div>
+      </div>
+      <div class="ticket-body">
+        <div class="ticket-row"><span class="k">Participant</span><span class="v" id="tk-name">—</span></div>
+        <div class="ticket-row"><span class="k">Âge</span><span class="v" id="tk-age">—</span></div>
+        <div class="ticket-row"><span class="k">Téléphone</span><span class="v" id="tk-tel">—</span></div>
+        <div class="ticket-row"><span class="k">Ville</span><span class="v" id="tk-ville">—</span></div>
+        <div class="ticket-row"><span class="k">Équipement</span><span class="v" id="tk-device">—</span></div>
+        <div class="ticket-row"><span class="k">Formation</span><span class="v">Ethical Hacking — 27 juil. 2026</span></div>
+      </div>
+      <div class="ticket-id" id="tk-id">NSA-CEH13-000000</div>
+      <div class="barcode"></div>
+    </div>
+
+    <div class="code-box">
+      <button class="btn btn-primary submit-btn" id="getTicketBtn">🎟 Obtenir mon ticket d'inscription</button>
+      <div id="codeInputArea" style="display:none;margin-top:14px;">
+        <div class="field" style="margin-bottom:10px;">
+          <label>Code d'inscription</label>
+          <input type="text" id="codeInput" placeholder="Entrez votre code">
+        </div>
+        <button class="btn btn-ghost submit-btn" id="verifyCodeBtn" style="width:100%;justify-content:center;">Valider le code</button>
+      </div>
+      <div id="codeMessage" style="display:none;">
+        <div class="code-msg">
+          🔒 Un code d'inscription est nécessaire pour débloquer votre ticket officiel. Contactez le <strong>673 818 077</strong> par WhatsApp pour l'obtenir.
+        </div>
+        <a class="wa-btn" href="https://wa.me/237673818077?text=Bonjour%2C%20je%20souhaite%20obtenir%20mon%20code%20d%27inscription%20pour%20la%20formation%20Ethical%20Hacking." target="_blank" rel="noopener">💬 Contacter sur WhatsApp</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ---------------- Matrix rain background ---------------- */
+(function(){
+  const canvas = document.getElementById('matrix');
+  const ctx = canvas.getContext('2d');
+  let w,h,cols,drops;
+  const chars = 'アイウエオカキクケコサシスセソ0123456789ABCDEF#$%&*';
+  const fontSize = 15;
+
+  function resize(){
+    w = canvas.width = window.innerWidth;
+    h = canvas.height = Math.min(window.innerHeight, 900);
+    cols = Math.floor(w / fontSize);
+    drops = new Array(cols).fill(1);
+  }
+  window.addEventListener('resize', resize);
+  resize();
+
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  function draw(){
+    ctx.fillStyle = 'rgba(6,9,17,0.08)';
+    ctx.fillRect(0,0,w,h);
+    ctx.font = fontSize + 'px monospace';
+    for(let i=0;i<drops.length;i++){
+      const text = chars[Math.floor(Math.random()*chars.length)];
+      const isRed = Math.random() > 0.94;
+      ctx.fillStyle = isRed ? 'rgba(226,36,26,0.85)' : 'rgba(30,150,140,0.55)';
+      ctx.fillText(text, i*fontSize, drops[i]*fontSize);
+      if(drops[i]*fontSize > h && Math.random() > 0.975){
+        drops[i] = 0;
+      }
+      drops[i]++;
+    }
+  }
+  if(!reduceMotion){
+    setInterval(draw, 65);
+  } else {
+    ctx.fillStyle = 'rgba(6,9,17,1)';
+    ctx.fillRect(0,0,w,h);
+  }
+})();
+
+/* ---------------- Counter ---------------- */
+const counterEl = document.getElementById('counterNum');
+let registeredCount = parseInt(localStorage.getItem('nsa_registered_count') || '10', 10);
+counterEl.textContent = registeredCount;
+
+/* ---------------- Modal helpers ---------------- */
+function openModal(id){ document.getElementById(id).classList.add('open'); }
+function closeModal(id){ document.getElementById(id).classList.remove('open'); }
+
+document.querySelectorAll('[data-close]').forEach(btn=>{
+  btn.addEventListener('click', ()=> closeModal(btn.getAttribute('data-close')));
+});
+document.querySelectorAll('.modal-backdrop').forEach(bd=>{
+  bd.addEventListener('click', (e)=>{ if(e.target === bd) closeModal(bd.id); });
+});
+document.addEventListener('keydown', (e)=>{
+  if(e.key === 'Escape'){
+    document.querySelectorAll('.modal-backdrop.open').forEach(m=>closeModal(m.id));
+  }
+});
+
+document.getElementById('openRegisterBtn').addEventListener('click', ()=> openModal('registerModal'));
+
+/* ---------------- Device selector ---------------- */
+let selectedDevice = null;
+document.querySelectorAll('.device-opt').forEach(opt=>{
+  opt.addEventListener('click', ()=>{
+    document.querySelectorAll('.device-opt').forEach(o=>o.classList.remove('selected'));
+    opt.classList.add('selected');
+    selectedDevice = opt.getAttribute('data-value');
+    document.getElementById('f-device').classList.remove('error');
+  });
+});
+
+/* ---------------- Form validation & submit ---------------- */
+document.getElementById('regForm').addEventListener('submit', function(e){
+  e.preventDefault();
+  let valid = true;
+
+  const nom = document.getElementById('nom').value.trim();
+  const prenom = document.getElementById('prenom').value.trim();
+  const age = document.getElementById('age').value.trim();
+  const tel = document.getElementById('tel').value.trim();
+  const ville = document.getElementById('ville').value.trim();
+
+  function setErr(id, isErr){
+    document.getElementById(id).classList.toggle('error', isErr);
+    if(isErr) valid = false;
+  }
+
+  setErr('f-nom', nom.length < 2);
+  setErr('f-prenom', prenom.length < 2);
+  setErr('f-age', !age || age < 12 || age > 90);
+  setErr('f-tel', tel.replace(/\D/g,'').length < 8);
+  setErr('f-ville', ville.length < 2);
+  setErr('f-device', !selectedDevice);
+
+  if(!valid) return;
+
+  // fill ticket
+  document.getElementById('tk-name').textContent = prenom + ' ' + nom;
+  document.getElementById('tk-age').textContent = age + ' ans';
+  document.getElementById('tk-tel').textContent = tel;
+  document.getElementById('tk-ville').textContent = ville;
+  document.getElementById('tk-device').textContent = selectedDevice;
+  const ticketId = 'NSA-CEH13-' + Math.floor(100000 + Math.random()*899999);
+  document.getElementById('tk-id').textContent = ticketId;
+
+  // reset code area state
+  document.getElementById('codeInputArea').style.display = 'none';
+  document.getElementById('codeMessage').style.display = 'none';
+  document.getElementById('codeInput').value = '';
+
+  // bump counter
+  registeredCount++;
+  localStorage.setItem('nsa_registered_count', registeredCount);
+  counterEl.textContent = registeredCount;
+
+  closeModal('registerModal');
+  openModal('ticketModal');
+
+  this.reset();
+  document.querySelectorAll('.device-opt').forEach(o=>o.classList.remove('selected'));
+  selectedDevice = null;
+});
+
+/* ---------------- Ticket code flow ---------------- */
+document.getElementById('getTicketBtn').addEventListener('click', function(){
+  document.getElementById('codeInputArea').style.display = 'block';
+  document.getElementById('codeMessage').style.display = 'none';
+  document.getElementById('codeInput').focus();
+});
+
+document.getElementById('verifyCodeBtn').addEventListener('click', function(){
+  document.getElementById('codeMessage').style.display = 'block';
+});
+</script>
+
+</body>
+</html>
