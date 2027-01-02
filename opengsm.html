@@ -646,5 +646,23 @@ const box=q('note').firstElementChild;box.innerHTML='<b class="n">'+sc+' / 3</b>
  ajout('📦 WinRAR','#b8ff6a',()=>{const a=document.createElement('a');a.href='https://www.rarlab.com/download.htm';a.target='_blank';a.rel='noopener';a.click()});
 })();
 </script>
+<style>
+/* Bouton flottant un peu plus gros */
+body #payfab{padding:12px 16px!important}
+body #payfab b{font-size:13px!important}
+body #payfab span:first-child{font-size:18px!important}
+/* Les transformations décalent les fenêtres internes : on les retire */
+#pay .box{animation:none!important;transform:none!important;margin:auto!important}
+#chariow-widget{transform:none!important;margin:12px 0!important}
+#pay{align-items:center;justify-content:center}
+#pay .prix{font-size:38px!important;margin:6px 0!important}
+</style>
+<script>
+(()=>{
+ /* le paiement remonte juste sous le prix, visible sans défiler */
+ const w=document.getElementById('chariow-widget'),prix=document.querySelector('#pay .prix');
+ if(w&&prix)prix.after(w);
+})();
+</script>
 </body>
 </html>
