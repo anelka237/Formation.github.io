@@ -664,5 +664,21 @@ body #payfab span:first-child{font-size:18px!important}
  if(w&&prix)prix.after(w);
 })();
 </script>
+<style>
+/* Gros bouton d'achat animé */
+body #pay .prix{font-size:clamp(26px,8vw,38px)!important;white-space:nowrap}
+body #chariow-widget{min-height:90px!important;margin:18px 0!important;overflow:visible!important}
+body #chariow-widget .gros-achat{display:flex!important;align-items:center;justify-content:center;width:100%!important;height:auto!important;min-height:70px!important;border-radius:999px!important;font:700 17px 'Unbounded',system-ui,sans-serif!important;color:#12041a!important;background:linear-gradient(90deg,#ffcc00,#ff8a00,#ff2e88,#ffcc00)!important;background-size:300% 100%!important;animation:achat-fond 3s linear infinite,achat-pouls 1.4s ease-in-out infinite!important}
+@keyframes achat-fond{to{background-position:300% 0}}
+@keyframes achat-pouls{0%,100%{transform:scale(1);box-shadow:0 0 8px #ffcc0077}50%{transform:scale(1.04);box-shadow:0 0 28px #ffcc00}}
+</style>
+<script>
+(()=>{
+ const w=document.getElementById('chariow-widget');if(!w)return;
+ /* le bouton est créé par Chariow après le chargement : on l'habille dès qu'il apparaît */
+ const habiller=()=>w.querySelectorAll('button,a').forEach(b=>{if(/acheter/i.test(b.textContent))b.classList.add('gros-achat')});
+ new MutationObserver(habiller).observe(w,{childList:true,subtree:true});habiller();
+})();
+</script>
 </body>
 </html>
